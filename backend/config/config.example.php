@@ -26,4 +26,9 @@ class Config
     {
         return 'YOUR_PASSWORD';
     }
+
+    public static function JWT_SECRET()
+    {
+        return 'YOUR_64_HEX_CHARACTER_SECRET';
+    }
 }

@@ -6,6 +6,7 @@ Flight::route('GET /categories', function () {
 
         Flight::json($categories, 200);
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to load categories.'
         ], 500);
@@ -40,6 +41,7 @@ Flight::route('GET /category/@id', function ($id) {
 
         Flight::json($category, 200);
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to load the category.'
         ], 500);
@@ -62,11 +64,15 @@ Flight::route('POST /categories', function () {
         ], 400);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to create the category.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('PATCH /category/@id', function ($id) {
     if (
@@ -108,11 +114,15 @@ Flight::route('PATCH /category/@id', function ($id) {
         ], 400);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to update the category.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('DELETE /category/@id', function ($id) {
     if (
@@ -145,6 +155,7 @@ Flight::route('DELETE /category/@id', function ($id) {
         ], 200);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         if (
             isset($exception->errorInfo[1])
             && (int) $exception->errorInfo[1] === 1451
@@ -160,7 +171,10 @@ Flight::route('DELETE /category/@id', function ($id) {
             'message' => 'Unable to delete the category.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 /**
  * @OA\Get(
  *     path="/categories",

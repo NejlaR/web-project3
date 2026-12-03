@@ -48,6 +48,26 @@ class UserService extends BaseService
         return parent::update($data, $id);
     }
 
+    public function verifyCredentials($email, $password)
+    {
+        if (!is_string($email) || !is_string($password)) {
+            return null;
+        }
+
+        $user = $this->dao->getByEmail(trim($email));
+
+        if (
+            $user === false
+            || !password_verify($password, $user['password_hash'])
+        ) {
+            return null;
+        }
+
+        unset($user['password_hash']);
+
+        return $user;
+    }
+
     private function validateData($data, $isCreate, $id = null)
     {
         if (!is_array($data) || empty($data)) {

@@ -326,3 +326,8 @@ img {
 .navbar .btn:hover {
   background-color: #f4e8dd;
 }
+#orders .order-items img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+}

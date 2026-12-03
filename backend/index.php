@@ -24,9 +24,13 @@ Flight::route('GET /', function () {
     ]);
 });
 
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/RoleMiddleware.php';
+
 require_once __DIR__ . '/rest/routes/CategoryRoutes.php';
 require_once __DIR__ . '/rest/routes/ProductRoutes.php';
 require_once __DIR__ . '/rest/routes/UserRoutes.php';
+require_once __DIR__ . '/rest/routes/AuthRoutes.php';
 require_once __DIR__ . '/rest/routes/OrderRoutes.php';
 require_once __DIR__ . '/rest/routes/OrderItemRoutes.php';
 require_once __DIR__ . '/rest/routes/ReviewRoutes.php';
@@ -39,7 +43,7 @@ Flight::map('notFound', function () {
 });
 
 Flight::map('error', function ($exception) {
-    error_log($exception->getMessage());
+    RequestLogger::write('error', get_class($exception) . ': ' . $exception->getMessage());
 
     Flight::response()->clearBody();
 
@@ -47,5 +51,8 @@ Flight::map('error', function ($exception) {
         'message' => 'An unexpected server error occurred.'
     ], 500);
 });
+
+require_once __DIR__ . '/middleware/RequestLogger.php';
+Flight::before('start', [RequestLogger::class, 'start']);
 
 Flight::start();

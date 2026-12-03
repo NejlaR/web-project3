@@ -23,6 +23,16 @@ class ReviewDAO extends BaseDAO
         return $this->add($data);
     }
 
+    public function getAll()
+    {
+        $sql = "SELECT r.*, u.full_name AS user_name
+                FROM `{$this->table_name}` r
+                JOIN users u ON r.user_id = u.user_id
+                ORDER BY r.created_at DESC, r.review_id DESC";
+
+        return $this->query($sql);
+    }
+
     public function getByProduct($productId)
     {
         $sql = "SELECT r.*, u.full_name AS user_name

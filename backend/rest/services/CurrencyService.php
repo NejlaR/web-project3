@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../../middleware/RequestLogger.php';
+
 class CurrencyService
 {
     public function convert($amount, $from, $to)
@@ -72,6 +74,7 @@ class CurrencyService
                     ]
                 ]);
 
+                RequestLogger::write('info', 'Frankfurter request from=' . $from . ' to=' . $to);
                 $response = curl_exec($curl);
 
                 $status = curl_getinfo(
@@ -127,39 +130,11 @@ class CurrencyService
             ];
 
         } catch (Throwable $exception) {
-            $this->logError($exception->getMessage());
+            RequestLogger::write('error', 'Frankfurter request failed: ' . $exception->getMessage());
 
             throw new RuntimeException(
                 'Currency conversion is temporarily unavailable.'
             );
-        }
-    }
-
-    private function logError($message)
-    {
-        $directory = __DIR__ . '/../../logs';
-
-        if (!is_dir($directory)) {
-            if (!@mkdir($directory, 0775, true) && !is_dir($directory)) {
-                error_log('Unable to create the application log directory.');
-                return;
-            }
-        }
-
-        $message = str_replace(["\r", "\n"], ' ', $message);
-
-        $line = '[' . date('Y-m-d H:i:s') . '] ERROR '
-            . $message
-            . PHP_EOL;
-
-        if (
-            @file_put_contents(
-                $directory . '/error.log',
-                $line,
-                FILE_APPEND | LOCK_EX
-            ) === false
-        ) {
-            error_log($line);
         }
     }
 }

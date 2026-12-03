@@ -2,12 +2,12 @@
 
 ## Description
 Aurora Shoes is a single-page application for an online shoe shop.
-Customers browse products and reviews, place orders and manage profiles.
+Customers browse products and reviews, view their profiles and track their own orders.
 Admins manage shop data.
 
 ## Technology stack
 - Frontend: HTML, CSS, JavaScript, jQuery SPApp and Bootstrap.
-- Backend: PHP, FlightPHP and PDO.
+- Backend: PHP, FlightPHP, PDO and firebase/php-jwt.
 - Database: MySQL/MariaDB.
 - Documentation: swagger-php and Swagger UI.
 - External API: Frankfurter exchange rates.
@@ -24,7 +24,7 @@ Admins manage shop data.
 - backend/rest/services/ — validation and business logic.
 - backend/rest/routes/ — FlightPHP routes and OpenAPI annotations.
 - backend/public/v1/docs/ — OpenAPI generation and Swagger UI.
-- backend/middleware/ — reserved for later middleware.
+- backend/middleware/ — JWT authentication, role checks and request logging.
 - backend/logs/ — runtime logs, excluded from Git.
 - backend/vendor/ — Composer dependencies, excluded from Git.
 - backend/test_connection.php — connection check.
@@ -44,9 +44,9 @@ Admins manage shop data.
 - Do not modify files inside vendor.
 
 ## Configuration
-- Store local database credentials in backend/config/config.php.
+- Store local database credentials and the 64-character hexadecimal JWT secret in backend/config/config.php.
 - Never commit config.php, secrets, logs or vendor.
-- Keep config.example.php free of actual passwords.
+- Keep config.example.php free of actual passwords and JWT secrets.
 - Commit composer.json and composer.lock.
 - Store application passwords as hashes.
 
@@ -81,15 +81,16 @@ Other application endpoints must remain usable during an outage.
 - Write code messages and comments in English.
 
 ## Current milestone
-Milestone 3 includes services, CRUD routes, OpenAPI documentation
-and the external currency API endpoint.
-
-Manual CRUD checks passed for all six entities.
-Order total calculation, selected validation errors and external API
-failure handling were tested.
-
-The frontend remains static.
-Login, JWT and authorization middleware are not implemented yet.
+Milestone 4 connects the jQuery SPApp frontend to the FlightPHP API through AJAX.
+Shared API requests in app.js attach the JWT in the Authorization header when a session exists.
+The browser stores the token in sessionStorage and removes it on logout.
+JWT authentication resolves the current user from the database before role checks.
+The public catalogue uses database categories, products and reviews.
+Customers can view their profile and track their own orders and order items.
+Admins manage products, users, reviews, orders and order items on the dashboard.
+Category management is on the Categories view.
+RequestLogger records API activity in info.log and errors in error.log.
+Frankfurter conversion is available in the product catalogue.
 
 The current working copy is C:\xampp\htdocs\web-project3.
 

@@ -1,30 +1,91 @@
-<section>
-  <div id="dashboard-root">
-    <h2 class="text-center mb-4">Dashboard</h2>
+<section class="container py-4">
+  <h2 class="text-center mb-4">Dashboard</h2>
+  <p id="dashboard-message" class="text-center" role="status"></p>
 
-  
-
-    <div class="row g-4">
+  <div id="dashboard-content" hidden>
+    <div class="row g-4 mb-4">
       <div class="col-md-4">
         <div class="card shadow p-3">
           <h4>Total Products</h4>
-          <p class="fw-bold fs-3 text-primary">3</p>
+          <p id="dashboard-product-count" class="fw-bold fs-3 text-primary"></p>
         </div>
       </div>
 
       <div class="col-md-4">
         <div class="card shadow p-3">
           <h4>Total Orders</h4>
-          <p class="fw-bold fs-3 text-success">2</p>
+          <p id="dashboard-order-count" class="fw-bold fs-3 text-success"></p>
         </div>
       </div>
 
       <div class="col-md-4">
         <div class="card shadow p-3">
           <h4>Total Users</h4>
-          <p class="fw-bold fs-3 text-danger">2</p>
+          <p id="dashboard-user-count" class="fw-bold fs-3 text-danger"></p>
         </div>
       </div>
+    </div>
+
+    <h3>Manage Products</h3>
+    <button id="add-product" class="btn btn-primary mb-3" type="button">
+      Add Product
+    </button>
+
+    <form id="dashboard-product-form" class="card p-3 mb-3" hidden>
+      <h4 id="product-form-title"></h4>
+      <input name="product_id" type="hidden">
+
+      <label class="form-label">
+        Name
+        <input name="name" class="form-control" maxlength="100" required>
+      </label>
+
+      <label class="form-label">
+        Description
+        <textarea name="description" class="form-control"></textarea>
+      </label>
+
+      <label class="form-label">
+        Price in EUR
+        <input name="price" class="form-control" type="number" min="0" step="0.01" required>
+      </label>
+
+      <label class="form-label">
+        Stock
+        <input name="stock" class="form-control" type="number" min="0" step="1" required>
+      </label>
+
+      <label class="form-label">
+        Category
+        <select name="category_id" class="form-select" required></select>
+      </label>
+
+      <label class="form-label">
+        Image URL
+        <input name="image_url" class="form-control" maxlength="255">
+      </label>
+
+      <p id="product-form-message" class="text-danger" role="status"></p>
+
+      <div>
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button id="cancel-product" class="btn btn-secondary" type="button">Cancel</button>
+      </div>
+    </form>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Category</th>
+            <th scope="col">Price</th>
+            <th scope="col">Stock</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="dashboard-products"></tbody>
+      </table>
     </div>
   </div>
 </section>
