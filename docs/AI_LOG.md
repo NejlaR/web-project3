@@ -108,3 +108,53 @@ ChatGPT/Codex helped implement services and CRUD routes, explain validation and 
 - Oversized category and product descriptions returned validation errors.
 - Unknown API routes returned a JSON 404 response.
 
+## Milestone 4
+
+### Tool and assistance
+
+I used OpenAI Codex (ChatGPT) to explain how JWT authentication, role checks,
+request logging, and AJAX requests work in my project. I applied the changes
+to my project and tested them locally in XAMPP.
+
+### Main prompts
+
+- Tell me what I need to change for Milestone 4, one step at a time.
+- Connect the existing HTML views to the API while keeping the original design.
+- Give me complete files I can copy and explain for the defense.
+- Help me diagnose API timeouts and restore access to my local MariaDB database.
+
+### Mistakes and corrections
+
+1. The first connected Products view removed my original photographs and
+   simplified the currency converter. I asked to keep the original design.
+   We restored the converter layout and saved the original image paths in
+   the products table so the catalogue renders them from API data.
+2. The first Orders implementation set the image height in HTML, but the
+   existing .card img CSS rule still rendered order thumbnails at 240 px.
+   We added a rule scoped to the order-items table to display 60 px thumbnails.
+3. Logout updated the menu, but the cached login view still showed the old
+   success message. We removed that message in the logout handler and checked
+   the browser again.
+
+### Verification
+
+- Tested registration, login and logout in the browser.
+- Checked that an authenticated admin received 200 on GET /users, a customer
+  received 403 and a request without a token to GET /me received 401.
+- Opened Dashboard directly as a customer and saw Access denied.
+- Tested admin create, update and delete for categories, products, users,
+  reviews, orders and order items. Checked the corresponding API log entries.
+- Checked order totals after changing quantities and removing a test item.
+- Checked tracking for an existing order and the message for a missing order.
+- Verified that changing the catalogue currency from EUR to USD updated prices.
+- Checked request logs, successful registration and login, failed login,
+  rejected requests, database errors and the Frankfurter request log.
+
+### Local database troubleshooting
+
+Some catalogue reads stalled while MariaDB was running. After a restart,
+the application account lost access to aurora_shoes. The MariaDB and API logs
+helped identify a damaged privilege table. I saved a backup before using
+aria_chk on the stopped server, then restored the application user's schema
+permissions. GET /categories returned 200 again. This was a local environment
+repair and did not require replacing the project's tables.

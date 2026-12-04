@@ -7,6 +7,7 @@ Flight::route('GET /products', function () {
             200
         );
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to load products.'
         ], 500);
@@ -36,6 +37,7 @@ Flight::route('GET /product/@id', function ($id) {
         Flight::json($product, 200);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to load the product.'
         ], 500);
@@ -59,11 +61,15 @@ Flight::route('POST /products', function () {
         ], 400);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to create the product.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('PATCH /product/@id', function ($id) {
     if (!ctype_digit($id) || (int) $id < 1) {
@@ -99,11 +105,15 @@ Flight::route('PATCH /product/@id', function ($id) {
         ], 400);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to update the product.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('DELETE /product/@id', function ($id) {
     if (!ctype_digit($id) || (int) $id < 1) {
@@ -130,6 +140,7 @@ Flight::route('DELETE /product/@id', function ($id) {
         ], 200);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         if (
             isset($exception->errorInfo[1])
             && (int) $exception->errorInfo[1] === 1451
@@ -145,7 +156,10 @@ Flight::route('DELETE /product/@id', function ($id) {
             'message' => 'Unable to delete the product.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 /**
  * @OA\Get(
  *     path="/products",

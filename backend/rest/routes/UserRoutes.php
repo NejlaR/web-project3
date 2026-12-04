@@ -7,11 +7,15 @@ Flight::route('GET /users', function () {
             200
         );
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to load users.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('GET /user/@id', function ($id) {
     if (!ctype_digit($id) || (int) $id < 1) {
@@ -36,11 +40,15 @@ Flight::route('GET /user/@id', function ($id) {
         Flight::json($user, 200);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to load the user.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('POST /users', function () {
     try {
@@ -59,11 +67,15 @@ Flight::route('POST /users', function () {
         ], 400);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to create the user.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('PATCH /user/@id', function ($id) {
     if (!ctype_digit($id) || (int) $id < 1) {
@@ -99,11 +111,15 @@ Flight::route('PATCH /user/@id', function ($id) {
         ], 400);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to update the user.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('DELETE /user/@id', function ($id) {
     if (!ctype_digit($id) || (int) $id < 1) {
@@ -130,6 +146,7 @@ Flight::route('DELETE /user/@id', function ($id) {
         ], 200);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         if (
             isset($exception->errorInfo[1])
             && (int) $exception->errorInfo[1] === 1451
@@ -145,7 +162,10 @@ Flight::route('DELETE /user/@id', function ($id) {
             'message' => 'Unable to delete the user.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 /**
  * @OA\Get(
  *     path="/users",

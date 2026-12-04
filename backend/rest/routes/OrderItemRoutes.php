@@ -2,16 +2,40 @@
 
 Flight::route('GET /order-items', function () {
     try {
-        Flight::json(
-            Flight::order_item_service()->get_all(),
-            200
-        );
+        $user = Flight::get('auth.user');
+        $service = Flight::order_item_service();
+        $requestedOrderId = Flight::request()->query['order_id'] ?? null;
+
+        if ($user['role'] === 'admin' && $requestedOrderId === null) {
+            Flight::json($service->get_all());
+            return;
+        }
+
+        $orderId = filter_var($requestedOrderId, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1]
+        ]);
+
+        if ($orderId === false) {
+            Flight::json(['message' => 'A valid order_id is required.'], 400);
+            return;
+        }
+
+        $items = $service->get_by_order_id($orderId);
+        $order = Flight::order_service()->get_by_id($orderId);
+
+        if ($order === false || ($user['role'] !== 'admin' && (int) $order['user_id'] !== (int) $user['user_id'])) {
+            Flight::json(['message' => 'Order not found.'], 404);
+            return;
+        }
+
+        Flight::json($items);
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to load order items.'
         ], 500);
     }
-});
+})->addMiddleware(new AuthMiddleware());
 
 Flight::route('GET /order-item/@id', function ($id) {
     if (!ctype_digit($id) || (int) $id < 1) {
@@ -33,14 +57,23 @@ Flight::route('GET /order-item/@id', function ($id) {
             return;
         }
 
+        $user = Flight::get('auth.user');
+        $order = Flight::order_service()->get_by_id($item['order_id']);
+
+        if ($order === false || ($user['role'] !== 'admin' && (int) $order['user_id'] !== (int) $user['user_id'])) {
+            Flight::json(['message' => 'Order item not found.'], 404);
+            return;
+        }
+
         Flight::json($item, 200);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to load the order item.'
         ], 500);
     }
-});
+})->addMiddleware(new AuthMiddleware());
 
 Flight::route('POST /order-items', function () {
     try {
@@ -59,11 +92,15 @@ Flight::route('POST /order-items', function () {
         ], 400);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to create the order item.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('PATCH /order-item/@id', function ($id) {
     if (!ctype_digit($id) || (int) $id < 1) {
@@ -99,11 +136,15 @@ Flight::route('PATCH /order-item/@id', function ($id) {
         ], 400);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to update the order item.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('DELETE /order-item/@id', function ($id) {
     if (!ctype_digit($id) || (int) $id < 1) {
@@ -135,11 +176,15 @@ Flight::route('DELETE /order-item/@id', function ($id) {
         ], 400);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to delete the order item.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 /**
  * @OA\Get(
  *     path="/order-items",

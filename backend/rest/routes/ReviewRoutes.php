@@ -7,6 +7,7 @@ Flight::route('GET /reviews', function () {
             200
         );
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to load reviews.'
         ], 500);
@@ -36,6 +37,7 @@ Flight::route('GET /review/@id', function ($id) {
         Flight::json($review, 200);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to load the review.'
         ], 500);
@@ -59,11 +61,15 @@ Flight::route('POST /reviews', function () {
         ], 400);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to create the review.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('PATCH /review/@id', function ($id) {
     if (!ctype_digit($id) || (int) $id < 1) {
@@ -99,11 +105,15 @@ Flight::route('PATCH /review/@id', function ($id) {
         ], 400);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to update the review.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 
 Flight::route('DELETE /review/@id', function ($id) {
     if (!ctype_digit($id) || (int) $id < 1) {
@@ -130,11 +140,15 @@ Flight::route('DELETE /review/@id', function ($id) {
         ], 200);
 
     } catch (PDOException $exception) {
+        RequestLogger::write('error', 'Database error: ' . $exception->getMessage());
         Flight::json([
             'message' => 'Unable to delete the review.'
         ], 500);
     }
-});
+})->addMiddleware([
+    new AuthMiddleware(),
+    new RoleMiddleware('admin')
+]);
 /**
  * @OA\Get(
  *     path="/reviews",

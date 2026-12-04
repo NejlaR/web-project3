@@ -13,7 +13,7 @@ placing orders and managing customer profiles.
 - ER diagram with six entities.
 - Project and AI usage documentation.
 
-The frontend uses sample data. Forms are not connected to the backend.
+Milestone 1 used sample data and static forms.
 
 ## Milestone 2
 
@@ -41,8 +41,7 @@ Orders contain order items, each linked to a product.
 Each review belongs to a user and a product.
 
 Application roles are customer and admin.
-Demo users for both roles are included in the database.
-Application login is not implemented yet.
+The seed database includes users for both roles. Use known local test credentials or create dedicated local test accounts.
 
 ## Local setup
 
@@ -50,15 +49,16 @@ Application login is not implemented yet.
 2. Create an empty database named aurora_shoes, select it,
    and import database/aurora_shoes_export.sql.
 3. Copy backend/config/config.example.php to backend/config/config.php.
-4. Enter your local database credentials in config.php.
+4. Enter your local database credentials in config.php and set JWT_SECRET()
+   to a random 64-character hexadecimal string. Generate it with
+   C:/xampp/php/php.exe -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'.
    This file is excluded from Git.
 5. Open a terminal in backend and run composer install.
 6. Start Apache in XAMPP.
-7. Open http://localhost/web-project3/frontend/ for the static frontend
+7. Open http://localhost/web-project3/frontend/ for the application
    or the Swagger URL below to test the API.
 
 The project is served from C:\xampp\htdocs\web-project3.
-The frontend is not yet connected to the API.
 
 Import the export only into a fresh database.
 Use an account with permission to create tables and import data.
@@ -131,3 +131,22 @@ with status 503 and writes the failure to backend/logs/error.log.
 - Currency conversion worked with the external API.
 - Disconnecting the internet produced an error response and log entry.
 - Conversion worked again after restoring the connection.
+
+## Milestone 4
+
+- Registration and login use password hashes and a signed JWT that expires after one hour.
+- Customers can view the catalogue, read reviews and look up their own orders and order items.
+- Admins can manage users, categories, products, reviews, orders and order items in the browser.
+- The navigation reflects the signed-in user's role. Logout removes the token from the browser session.
+- Product prices can be displayed in EUR, USD or GBP using Frankfurter. If conversion fails, the catalogue keeps showing EUR prices.
+- API requests and authentication and currency events are recorded in backend/logs/info.log. Rejected requests and application errors are recorded in backend/logs/error.log.
+
+### Local verification
+
+1. Register a customer from the browser and sign in.
+2. Open Profile and Orders, then visit Dashboard directly. A customer should see Access denied.
+3. Sign in with a local admin account. Open Dashboard to manage users, products, reviews, orders and order items. Manage categories on the Categories page.
+4. Convert catalogue prices to USD or GBP.
+5. Check backend/logs/info.log and backend/logs/error.log after the tests.
+
+Local accounts used during development included milestone4-test@example.com as a customer and milestone4-admin@example.com as an admin. These accounts were created in the local development database.
