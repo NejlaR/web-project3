@@ -24,7 +24,7 @@ Use only disposable course data. Anyone with the demo admin credentials can chan
 
 ### Docker deployment
 
-1. Provision an empty, persistent MySQL database dedicated to this demo. Keep it on the private network of the web service.
+1. Use the TiDB Cloud MySQL-compatible endpoint on port 4000 with MYSQLDATABASE=aurora_shoes. The container verifies the server certificate using the system CA bundle. Allow the web service outbound addresses in TiDB. Use a dedicated database user. Existing tables skip the initial import.
 2. Build the root Dockerfile from the Milestone 5 branch. Set MYSQLHOST, MYSQLPORT, MYSQLDATABASE, MYSQLUSER and MYSQLPASSWORD from the database service. Set JWT_SECRET to a private 64-character hex value generated with openssl rand -hex 32.
 3. Route HTTPS to container port 80. The startup script imports the schema and sample data only if the selected database has no tables. The root redirects to /frontend/.
 4. Verify both logins, customer access restrictions, the product list and /backend/currency/convert?amount=10&from=EUR&to=USD on the public domain. Record the verified URL above.

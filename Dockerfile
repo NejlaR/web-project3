@@ -1,6 +1,6 @@
 FROM php:8.3-apache
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
-RUN apt-get update && apt-get install -y --no-install-recommends unzip \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates unzip \
     && docker-php-ext-install pdo_mysql && a2enmod rewrite \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 WORKDIR /var/www/html/backend
