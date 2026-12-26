@@ -129,7 +129,7 @@ function renderDashboardUsers(users, adminId) {
 
   fields.full_name.attr({ required: true, maxlength: 100 });
   fields.email.attr({ required: true, maxlength: 120 });
-  fields.password.attr({ minlength: 8, maxlength: 72 });
+  fields.password.attr({ maxlength: 72 });
   const formMessage = $("<p>").addClass("text-danger").attr("role", "status").appendTo(form);
   const controls = $("<div>").appendTo(form);
   const submit = $("<button>").attr("type", "submit").addClass("btn btn-primary me-2")
@@ -401,7 +401,7 @@ function renderOrderAdminSection(config) {
       const label = $("<label>").addClass("form-label").text(field.label).appendTo(form);
       const input = field.options
         ? $("<select>").addClass("form-select")
-        : $("<input>").attr({ type: "number", min: 1, step: 1 }).addClass("form-control");
+        : $("<input>").attr({ type: "number", min: 1, max: 2147483647, step: 1 }).addClass("form-control");
 
       if (field.options) {
         input.append($("<option>").val("").text("Select " + field.label.toLowerCase()));

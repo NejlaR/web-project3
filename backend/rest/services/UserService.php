@@ -50,7 +50,13 @@ class UserService extends BaseService
 
     public function verifyCredentials($email, $password)
     {
-        if (!is_string($email) || !is_string($password)) {
+        if (
+            !is_string($email) || strlen(trim($email)) > 120
+            || !filter_var(trim($email), FILTER_VALIDATE_EMAIL)
+            || !is_string($password) || trim($password) === ''
+            || strlen($password) < 8 || strlen($password) > 72
+            || str_contains($password, "\0")
+        ) {
             return null;
         }
 
@@ -161,6 +167,8 @@ class UserService extends BaseService
         if (array_key_exists('password', $data)) {
             if (
                 !is_string($data['password'])
+                || trim($data['password']) === ''
+                || str_contains($data['password'], "\0")
                 || strlen($data['password']) < 8
                 || strlen($data['password']) > 72
             ) {

@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!backend/
+!backend/**
+backend/config/
+backend/vendor/
+backend/logs/
+backend/test*.php
+!frontend/
+!frontend/**
+!database/
+database/**
+!database/aurora_shoes.sql
+!deploy/
+!deploy/**

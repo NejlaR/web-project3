@@ -1,21 +1,3 @@
-function apiRequest(path, method = "GET", data) {
-  const token = sessionStorage.getItem("token");
-
-  return $.ajax({
-    url: "../backend" + path,
-    method,
-    dataType: "json",
-    contentType: "application/json",
-    data: JSON.stringify(data),
-    headers: token ? { Authorization: "Bearer " + token } : {}
-  }).fail(function (xhr) {
-    if (xhr.status === 401 && !path.startsWith("/auth/") &&
-        sessionStorage.getItem("token") === token) {
-      redirectOnUnauthorized(xhr);
-    }
-  });
-}
-
 function showError(xhr, target, fallback) {
   target.text(xhr.responseJSON?.message || fallback).prop("hidden", false);
 }
