@@ -6,7 +6,7 @@ placing orders and managing customer profiles.
 
 ## Milestone 5
 
-Deployment status — pending public hosting and live verification.
+**[Open Aurora Shoes](https://aurora-shoes-nejla.onrender.com/frontend/)** on Render. The first visit after inactivity may take 50 seconds or longer.
 
 | Demo role | Email | Password |
 | --- | --- | --- |
