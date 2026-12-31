@@ -158,3 +158,9 @@ helped identify a damaged privilege table. I saved a backup before using
 aria_chk on the stopped server, then restored the application user's schema
 permissions. GET /categories returned 200 again. This was a local environment
 repair and did not require replacing the project's tables.
+
+## Milestone 5
+
+Codex extracted the AJAX service, extended browser and PHP validation, prepared Docker hosting configuration and documented deployment. Local testing found that the previous seed hashes did not authenticate with the documented password. New demo hashes were tested with both roles in an isolated MariaDB database. The Frankfurter PHP service returned a EUR to USD conversion locally. Public deployment remains unverified.
+
+Codex configured PDO certificate verification for the TiDB Cloud deployment using the container CA bundle. The live connection still needs verification.

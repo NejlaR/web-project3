@@ -4,6 +4,31 @@ Aurora Shoes is a single-page web application for an online shoe shop.
 It is designed for browsing shoes, categories and reviews,
 placing orders and managing customer profiles.
 
+## Milestone 5
+
+**[Open Aurora Shoes](https://aurora-shoes-nejla.onrender.com/frontend/)** on Render. The first visit after inactivity may take 50 seconds or longer.
+
+| Demo role | Email | Password |
+| --- | --- | --- |
+| Customer | customer@aurora.example | AuroraShop5! |
+| Admin | admin@aurora.example | AuroraAdmin5! |
+
+These credentials apply to a fresh import of database/aurora_shoes.sql. Existing databases are unchanged.
+Use only disposable course data. Anyone with the demo admin credentials can change or delete records.
+
+### How the code works
+
+- Views contain markup. Controllers in app.js and dashboard.js handle events and render results. Only frontend/assets/js/services/apiService.js sends AJAX requests to the backend and attaches the session token.
+- HTML constraints and validation.js check required values, lengths, email format and numeric limits. PHP services validate input independently. Passwords have an 8–72 byte limit.
+- To check validation, try a blank name, malformed email, short password, negative stock and a rating of 6. Repeat invalid requests directly against the API to verify server rejection.
+
+### Docker deployment
+
+1. Use the TiDB Cloud MySQL-compatible endpoint on port 4000 with MYSQLDATABASE=aurora_shoes. The container verifies the server certificate using the system CA bundle. Allow the web service outbound addresses in TiDB. Use a dedicated database user. Existing tables skip the initial import.
+2. Build the root Dockerfile from the Milestone 5 branch. Set MYSQLHOST, MYSQLPORT, MYSQLDATABASE, MYSQLUSER and MYSQLPASSWORD from the database service. Set JWT_SECRET to a private 64-character hex value generated with openssl rand -hex 32.
+3. Route HTTPS to container port 80. The startup script imports the schema and sample data only if the selected database has no tables. The root redirects to /frontend/.
+4. Verify both logins, customer access restrictions, the product list and /backend/currency/convert?amount=10&from=EUR&to=USD on the public domain. Record the verified URL above.
+
 ## Milestone 1
 
 - Static frontend pages.

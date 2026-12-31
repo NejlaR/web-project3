@@ -128,14 +128,14 @@ VALUES
     
 
 -- Sample application users.
--- Demo password: password
+-- Demo credentials are listed in README.md.
 -- These accounts are separate from the MySQL account aurora_app.
 
 INSERT INTO users (full_name, email, password_hash, role)
 VALUES (
     'Demo Admin',
     'admin@aurora.example',
-    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.',
+    '$2y$10$hrRoK529bdnzcXdZneosUuzp.dmbL6MfXYsOF/VfOILJIS5DmfVZy',
     'admin'
 );
 
@@ -143,7 +143,7 @@ INSERT INTO users (full_name, email, password_hash, role)
 VALUES (
     'Demo Customer',
     'customer@aurora.example',
-    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.',
+    '$2y$10$qy4.EeKqdG0nJmsKarceHutqUxBwuvTmIEhsT4RRpOo.fUzblcI42',
     'customer'
 );
 
